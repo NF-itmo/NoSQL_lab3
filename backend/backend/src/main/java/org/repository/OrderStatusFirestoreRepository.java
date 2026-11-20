@@ -1,6 +1,7 @@
 package org.repository;
 
 import com.datastax.oss.driver.api.core.CqlSession;
+import com.datastax.oss.driver.api.core.DefaultConsistencyLevel;
 import com.datastax.oss.driver.api.core.cql.PreparedStatement;
 import com.datastax.oss.driver.api.core.cql.Row;
 import com.google.cloud.firestore.DocumentReference;
@@ -8,6 +9,7 @@ import com.google.cloud.firestore.Transaction;
 import org.models.OrderState;
 import org.repository.DTO.BookStatusAnalytics;
 import org.repository.DTO.OrderStatusAnalytics;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
@@ -21,11 +23,19 @@ public class OrderStatusFirestoreRepository {
     private static final int FETCH_LIMIT = 100;
 
     private final CqlSession scyllaSession;
+    private final DefaultConsistencyLevel writeConsistency;
+    private final DefaultConsistencyLevel readConsistency;
     private final PreparedStatement createLog;
     private final PreparedStatement getLogs;
 
-    public OrderStatusFirestoreRepository(CqlSession scyllaSession) {
+    public OrderStatusFirestoreRepository(
+            CqlSession scyllaSession,
+            @Value("${scylla.write_consistency}") String writeConsistency,
+            @Value("${scylla.read_consistency}") String readConsistency
+    ) {
         this.scyllaSession = scyllaSession;
+        this.writeConsistency = writeConsistency.isBlank() ? null : DefaultConsistencyLevel.valueOf(writeConsistency);
+        this.readConsistency = readConsistency.isBlank() ? null : DefaultConsistencyLevel.valueOf(readConsistency);
         this.createLog = scyllaSession.prepare("""
                 INSERT INTO order_status_log (bucket, status, book_id, book_title, timestamp, id)
                 VALUES (?, ?, ?, ?, ?, ?)
@@ -53,7 +63,7 @@ public class OrderStatusFirestoreRepository {
                 bookTitle,
                 timestamp,
                 UUID.randomUUID().toString()
-        ));
+        ).setConsistencyLevel(writeConsistency));
     }
 
     public OrderStatusAnalytics getAnalytics(
@@ -72,7 +82,11 @@ public class OrderStatusFirestoreRepository {
         final LocalDate toBucket = to.atZone(BUCKET_TIME_ZONE).toLocalDate();
 
         for (LocalDate bucket = fromBucket; !bucket.isAfter(toBucket); bucket = bucket.plusDays(1)) {
-            for (Row row : scyllaSession.execute(getLogs.bind(bucket).setPageSize(FETCH_LIMIT))) {
+            for (Row row : scyllaSession.execute(
+                    getLogs.bind(bucket)
+                            .setConsistencyLevel(readConsistency)
+                            .setPageSize(FETCH_LIMIT)
+            )) {
                 final BookStatusAnalytics book = analytics.computeIfAbsent(
                         row.getInt("book_id"),
                         result -> BookStatusAnalytics.builder()
