@@ -14,6 +14,7 @@ import org.repository.OrdersFirestoreRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -99,6 +100,14 @@ public class OrdersService {
                 start == null ? 0 : start,
                 limit == null ? 20 : limit
         );
+    }
+
+    public void deleteStatusChanges(
+            LocalDate from,
+            LocalDate to
+    ) {
+        orderStatusChangesCountRepository.deleteByPeriod(from, to);
+        orderStatusRepository.deleteByPeriod(from, to);
     }
 
     public void cancel(Integer orderId) {

@@ -13,6 +13,7 @@ import org.repository.DTO.OrderStatusAnalytics;
 import org.services.OrdersService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -105,6 +107,19 @@ public class OrdersController {
                         ))
                         .toList()
         );
+    }
+
+    @DeleteMapping("/status-changes")
+    public ResponseEntity<Void> deleteStatusChanges(
+            @RequestParam LocalDate from,
+            @RequestParam LocalDate to
+    ) {
+        if (from.isAfter(to)) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        ordersService.deleteStatusChanges(from, to);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping

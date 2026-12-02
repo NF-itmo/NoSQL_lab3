@@ -27,6 +27,7 @@ public class OrderStatusFirestoreRepository {
     private final DefaultConsistencyLevel readConsistency;
     private final PreparedStatement createLog;
     private final PreparedStatement getLogs;
+    private final PreparedStatement deleteLog;
 
     public OrderStatusFirestoreRepository(
             CqlSession scyllaSession,
@@ -46,6 +47,10 @@ public class OrderStatusFirestoreRepository {
                 WHERE bucket = ?
                 GROUP BY book_id, status;
                 """);
+        this.deleteLog = scyllaSession.prepare("""
+                DELETE FROM order_status_log
+                WHERE bucket = ?
+                """);
     }
 
     public void createLog(
@@ -64,6 +69,12 @@ public class OrderStatusFirestoreRepository {
                 timestamp,
                 UUID.randomUUID().toString()
         ).setConsistencyLevel(writeConsistency));
+    }
+
+    public void deleteByPeriod(LocalDate from, LocalDate to) {
+        for (LocalDate bucket = from; !bucket.isAfter(to); bucket = bucket.plusDays(1)) {
+            scyllaSession.execute(deleteLog.bind(bucket).setConsistencyLevel(writeConsistency));
+        }
     }
 
     public OrderStatusAnalytics getAnalytics(

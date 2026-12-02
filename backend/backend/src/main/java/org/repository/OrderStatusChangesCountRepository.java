@@ -30,6 +30,7 @@ public class OrderStatusChangesCountRepository {
     private final PreparedStatement createChange;
     private final PreparedStatement getChangesCount;
     private final PreparedStatement getChanges;
+    private final PreparedStatement deleteChange;
 
     public OrderStatusChangesCountRepository(
             CqlSession scyllaSession,
@@ -54,6 +55,10 @@ public class OrderStatusChangesCountRepository {
                 WHERE status = ? AND bucket = ? AND timestamp >= ? AND timestamp <= ?
                 ORDER BY timestamp DESC
                 """);
+        this.deleteChange = scyllaSession.prepare("""
+                DELETE FROM order_status_changes_count
+                WHERE status = ? AND bucket = ?
+                """);
     }
 
     public void create(
@@ -70,6 +75,17 @@ public class OrderStatusChangesCountRepository {
                 bookId,
                 bookTitle
         ).setConsistencyLevel(writeConsistency));
+    }
+
+    public void deleteByPeriod(LocalDate from, LocalDate to) {
+        for (LocalDate bucket = from; !bucket.isAfter(to); bucket = bucket.plusDays(1)) {
+            for (OrderState status : OrderState.values()) {
+                scyllaSession.execute(deleteChange.bind(
+                        status.name(),
+                        bucket
+                ).setConsistencyLevel(writeConsistency));
+            }
+        }
     }
 
     public long getStatusCount(
