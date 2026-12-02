@@ -5,6 +5,8 @@ import org.controllers.DTO.CreateOrderRequest;
 import org.controllers.DTO.GetBookStatusAnalyticsResponse;
 import org.controllers.DTO.GetOrderResponse;
 import org.controllers.DTO.GetOrderStatusAnalyticsResponse;
+import org.controllers.DTO.GetOrderStatusChangeResponse;
+import org.controllers.DTO.GetOrderStatusChangesResponse;
 import org.models.Order;
 import org.models.OrderState;
 import org.repository.DTO.OrderStatusAnalytics;
@@ -79,6 +81,27 @@ public class OrdersController {
                                 book.getInProgressCount(),
                                 book.getDoneCount(),
                                 book.getAbortedCount()
+                        ))
+                        .toList()
+        );
+    }
+
+    @GetMapping("/status-changes")
+    public GetOrderStatusChangesResponse getStatusChanges(
+            @RequestParam OrderState status,
+            @RequestParam Instant from,
+            @RequestParam Instant to,
+            @RequestParam(required = false) Integer start,
+            @RequestParam(required = false) Integer limit
+    ) {
+        return new GetOrderStatusChangesResponse(
+                ordersService.getStatusChangesCount(status, from, to),
+                ordersService.getStatusChanges(status, from, to, start, limit).stream()
+                        .map(change -> new GetOrderStatusChangeResponse(
+                                change.getBookId(),
+                                change.getBookTitle(),
+                                change.getStatus().name(),
+                                change.getTimestamp()
                         ))
                         .toList()
         );
