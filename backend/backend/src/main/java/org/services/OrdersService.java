@@ -5,13 +5,16 @@ import org.exceptions.ConflictException;
 import org.exceptions.NotFoundException;
 import org.models.Order;
 import org.models.OrderState;
+import org.models.OrderStatusChangesCount;
 import org.repository.BooksSearchCacheRepository;
 import org.repository.DTO.OrderStatusAnalytics;
+import org.repository.OrderStatusChangesCountRepository;
 import org.repository.OrderStatusFirestoreRepository;
 import org.repository.OrdersFirestoreRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -20,15 +23,18 @@ public class OrdersService {
     private final OrdersFirestoreRepository ordersRepository;
     private final BooksSearchCacheRepository booksSearchCacheRepository;
     private final OrderStatusFirestoreRepository orderStatusRepository;
+    private final OrderStatusChangesCountRepository orderStatusChangesCountRepository;
 
     public OrdersService(
             OrdersFirestoreRepository ordersRepository,
             BooksSearchCacheRepository booksSearchCacheRepository,
-            OrderStatusFirestoreRepository orderStatusRepository
+            OrderStatusFirestoreRepository orderStatusRepository,
+            OrderStatusChangesCountRepository orderStatusChangesCountRepository
     ) {
         this.ordersRepository = ordersRepository;
         this.booksSearchCacheRepository = booksSearchCacheRepository;
         this.orderStatusRepository = orderStatusRepository;
+        this.orderStatusChangesCountRepository = orderStatusChangesCountRepository;
     }
 
     public Order getById(Integer orderId) {
@@ -74,6 +80,34 @@ public class OrdersService {
                 start == null ? 0 : start,
                 limit == null ? 20 : limit
         );
+    }
+
+    public long getStatusChangesCount(OrderState status, Instant from, Instant to) {
+        return orderStatusChangesCountRepository.getStatusCount(status, from, to);
+    }
+
+    public List<OrderStatusChangesCount> getStatusChanges(
+            OrderState status,
+            Instant from,
+            Instant to,
+            Integer start,
+            Integer limit
+    ) {
+        return orderStatusChangesCountRepository.getChangesWithStatus(
+                status,
+                from,
+                to,
+                start == null ? 0 : start,
+                limit == null ? 20 : limit
+        );
+    }
+
+    public void deleteStatusChanges(
+            LocalDate from,
+            LocalDate to
+    ) {
+        orderStatusChangesCountRepository.deleteByPeriod(from, to);
+        orderStatusRepository.deleteByPeriod(from, to);
     }
 
     public void cancel(Integer orderId) {

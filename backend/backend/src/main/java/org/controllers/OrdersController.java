@@ -5,12 +5,15 @@ import org.controllers.DTO.CreateOrderRequest;
 import org.controllers.DTO.GetBookStatusAnalyticsResponse;
 import org.controllers.DTO.GetOrderResponse;
 import org.controllers.DTO.GetOrderStatusAnalyticsResponse;
+import org.controllers.DTO.GetOrderStatusChangeResponse;
+import org.controllers.DTO.GetOrderStatusChangesResponse;
 import org.models.Order;
 import org.models.OrderState;
 import org.repository.DTO.OrderStatusAnalytics;
 import org.services.OrdersService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -82,6 +86,40 @@ public class OrdersController {
                         ))
                         .toList()
         );
+    }
+
+    @GetMapping("/status-changes")
+    public GetOrderStatusChangesResponse getStatusChanges(
+            @RequestParam OrderState status,
+            @RequestParam Instant from,
+            @RequestParam Instant to,
+            @RequestParam(required = false) Integer start,
+            @RequestParam(required = false) Integer limit
+    ) {
+        return new GetOrderStatusChangesResponse(
+                ordersService.getStatusChangesCount(status, from, to),
+                ordersService.getStatusChanges(status, from, to, start, limit).stream()
+                        .map(change -> new GetOrderStatusChangeResponse(
+                                change.getBookId(),
+                                change.getBookTitle(),
+                                change.getStatus().name(),
+                                change.getTimestamp()
+                        ))
+                        .toList()
+        );
+    }
+
+    @DeleteMapping("/status-changes")
+    public ResponseEntity<Void> deleteStatusChanges(
+            @RequestParam LocalDate from,
+            @RequestParam LocalDate to
+    ) {
+        if (from.isAfter(to)) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        ordersService.deleteStatusChanges(from, to);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping
