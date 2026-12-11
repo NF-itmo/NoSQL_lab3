@@ -25,6 +25,8 @@ services:
         condition: service_healthy
       etcd3:
         condition: service_healthy
+      scylla-init:
+        condition: service_completed_successfully
     deploy:
       restart_policy:
         condition: on-failure
@@ -39,9 +41,14 @@ services:
       POSTGRES_USER: user
       POSTGRES_PASSWORD: password
       ETCD_ENDPOINTS: http://etcd1:2379,http://etcd2:2379,http://etcd3:2379
+      SCYLLA_CONTACT_POINTS: scylla1:9042,scylla2:9042,scylla3:9042
+      SCILLA_LOCAL_DATACENTER: datacenter1
+      SCYLLA_WRITE_CONSISTENCY: ONE
+      SCYLLA_READ_CONSISTENCY: QUORUM
     networks:
       - postgres_net
       - etcd_net
+      - scylla_net
       - web_server_net
     ports:
       - "8080:8080"
@@ -125,6 +132,90 @@ services:
     networks:
       - etcd_net
 
+  scylla1:
+    image: scylladb/scylla
+    command:
+      - --seeds=scylla1
+      - --listen-address=scylla1
+      - --broadcast-address=scylla1
+      - --broadcast-rpc-address=scylla1
+    volumes:
+      - scylla1_data:/var/lib/scylla
+    ports:
+      - "9042:9042"
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'SELECT now() FROM system.local;' >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    networks:
+      - scylla_net
+
+  scylla2:
+    image: scylladb/scylla
+    depends_on:
+      scylla1:
+        condition: service_healthy
+    command:
+      - --seeds=scylla1
+      - --listen-address=scylla2
+      - --broadcast-address=scylla2
+      - --broadcast-rpc-address=scylla2
+    volumes:
+      - scylla2_data:/var/lib/scylla
+    ports:
+      - "19042:9042"
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'SELECT now() FROM system.local;' >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    networks:
+      - scylla_net
+
+  scylla3:
+    image: scylladb/scylla
+    depends_on:
+      scylla1:
+        condition: service_healthy
+    command:
+      - --seeds=scylla1
+      - --listen-address=scylla3
+      - --broadcast-address=scylla3
+      - --broadcast-rpc-address=scylla3
+    volumes:
+      - scylla3_data:/var/lib/scylla
+    ports:
+      - "29042:9042"
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'SELECT now() FROM system.local;' >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    networks:
+      - scylla_net
+
+  scylla-init:
+    image: scylladb/scylla
+    depends_on:
+      scylla1:
+        condition: service_healthy
+      scylla2:
+        condition: service_healthy
+      scylla3:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        cqlsh scylla1 -e "CREATE KEYSPACE IF NOT EXISTS scyllaKeyspace WITH replication = {'class': 'NetworkTopologyStrategy', 'datacenter1': 3};"
+        cqlsh scylla1 -e "CREATE TABLE IF NOT EXISTS scyllaKeyspace.order_status_log (bucket date, book_id int, status text, id text, book_title text, timestamp timestamp, PRIMARY KEY (bucket, book_id, status, id));"
+        cqlsh scylla1 -e "CREATE TABLE IF NOT EXISTS scyllaKeyspace.order_status_changes_count (status text, bucket date, timestamp timestamp, id text, book_id int, book_title text, PRIMARY KEY ((status, bucket), timestamp, id)) WITH CLUSTERING ORDER BY (timestamp DESC, id ASC);"
+    networks:
+      - scylla_net
+
   nginx:
     image: nosql-lab1-frontend:latest
     restart: on-failure
@@ -137,9 +228,13 @@ volumes:
   etcd1_data:
   etcd2_data:
   etcd3_data:
+  scylla1_data:
+  scylla2_data:
+  scylla3_data:
   postgres_data:
 
 networks:
   postgres_net:
   etcd_net:
+  scylla_net:
   web_server_net:

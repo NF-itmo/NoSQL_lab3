@@ -1,0 +1,26 @@
+timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
+1796342211293,3253,00 дропнуть всё,0,OK,run 1-1,text,true,,0,0,1,1,null,0,0,0
+1796342214630,160,01 вход,200,,run 1-1,text,true,,664,223,1,1,http://localhost:5450/api/v1/auth/login,159,0,28
+1796342214795,13,02 новая книга,200,,run 1-1,text,true,,673,573,1,1,http://localhost:5450/api/v1/books,13,0,0
+1796342215810,320,03 PENDING,200,,run 1-1,text,true,,594,374,1,1,http://localhost:5450/api/v1/orders,320,0,0
+1796342216131,304,04 IN_PROGRESS,204,,run 1-1,,true,,342,371,1,1,http://localhost:5450/api/v1/orders/12345/confirm,0,0,0
+1796342216436,303,05 DONE,204,,run 1-1,,true,,337,367,1,1,http://localhost:5450/api/v1/orders/12345/complete,0,0,0
+1796342216740,82,06 удаление,204,,run 1-1,,true,,342,364,1,1,http://localhost:5450/api/v1/books/12345,0,0,1
+1796342216823,42,07 проверка записи,200,,run 1-1,text,true,,528,425,1,1,http://localhost:5450/api/v1/orders/status-changes?status=PENDING&from=2026-12-03T00%3A00%3A00Z&to=2026-12-04T00%3A00%3A00Z,42,0,0
+1796342216867,3867,08 немедленная очистка tombstones,0,OK,run 1-1,text,true,,0,0,1,1,null,0,0,0
+1796342220737,378,09 отключение hinted handoff,0,OK,run 1-1,text,true,,0,0,1,1,null,0,0,0
+1796342221115,5614,10 дроп scylla3,0,OK,run 1-1,text,true,,71,0,1,1,null,0,0,0
+1796342226731,18,11 чтение с кворумом,200,,run 1-1,text,true,,528,425,1,1,http://localhost:5450/api/v1/orders/status-changes?status=PENDING&from=2026-12-03T00%3A00%3A00Z&to=2026-12-04T00%3A00%3A00Z,18,0,0
+1796342226750,13,12 удаляем события,204,,run 1-1,,true,,342,404,1,1,http://localhost:5450/api/v1/orders/status-changes?from=2026-12-03&to=2026-12-03,0,0,0
+1796342226764,11,13 PENDING = 0 до запуска scylla3 ,200,,run 1-1,text,true,,423,425,1,1,http://localhost:5450/api/v1/orders/status-changes?status=PENDING&from=2026-12-03T00%3A00%3A00Z&to=2026-12-04T00%3A00%3A00Z,11,0,0
+1796342226776,11,14 IN_PROGRESS = 0 до запуска scylla3 ,200,,run 1-1,text,true,,423,429,1,1,http://localhost:5450/api/v1/orders/status-changes?status=IN_PROGRESS&from=2026-12-03T00%3A00%3A00Z&to=2026-12-04T00%3A00%3A00Z,11,0,0
+1796342226788,11,15 DONE = 0 до запуска scylla3,200,,run 1-1,text,true,,423,422,1,1,http://localhost:5450/api/v1/orders/status-changes?status=DONE&from=2026-12-03T00%3A00%3A00Z&to=2026-12-04T00%3A00%3A00Z,11,0,0
+1796342226800,17,16  аналитика пуста до запуска scylla3:,200,,run 1-1,text,true,,406,405,1,1,http://localhost:5450/api/v1/orders/analytics?from=2026-12-03T00%3A00%3A00Z&to=2026-12-04T00%3A00%3A00Z,17,0,0
+1796342226818,2579,17 compaction на scylla1 и scylla2,0,OK,run 1-1,text,true,,0,0,1,1,null,0,0,0
+1796342229397,12956,18 пуск scylla3,0,OK,run 1-1,text,true,,316,0,1,1,null,0,0,0
+1796342242354,16,19 чтение до repair,200,,run 1-1,text,true,,423,425,1,1,http://localhost:5450/api/v1/orders/status-changes?status=PENDING&from=2026-12-03T00%3A00%3A00Z&to=2026-12-04T00%3A00%3A00Z,16,0,0
+1796342242370,18515,20 repair,0,OK,run 1-1,text,true,,472,0,1,1,null,0,0,0
+1796342260884,16,21 PENDING !=0 ,200,,run 1-1,text,true,,528,425,1,1,http://localhost:5450/api/v1/orders/status-changes?status=PENDING&from=2026-12-03T00%3A00%3A00Z&to=2026-12-04T00%3A00%3A00Z,16,0,0
+1796342260902,16,22 Аналитика непуста,200,,run 1-1,text,true,,521,405,1,1,http://localhost:5450/api/v1/orders/analytics?from=2026-12-03T00%3A00%3A00Z&to=2026-12-04T00%3A00%3A00Z,16,0,0
+1796342260919,3399,23 rec tombstone GC,0,OK,run 1-1,text,true,,0,0,1,1,null,0,0,0
+1796342264318,382,24 rec hinted handoff,0,OK,run 1-1,text,true,,0,0,1,1,null,0,0,0

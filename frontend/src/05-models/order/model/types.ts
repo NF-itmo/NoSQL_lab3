@@ -23,3 +23,15 @@ export type BookStatusAnalytics = {
 export type OrderStatusAnalytics = {
   books: BookStatusAnalytics[];
 };
+
+export type OrderStatusChange = {
+  bookId: number;
+  bookTitle: string;
+  status: OrderState;
+  timestamp: string;
+};
+
+export type OrderStatusChanges = {
+  totalCount: number;
+  changes: OrderStatusChange[];
+};
