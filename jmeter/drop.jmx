@@ -22,6 +22,8 @@
           </elementProp>
         </collectionProp>
       </elementProp>
+      <boolProp name="TestPlan.functional_mode">false</boolProp>
+      <boolProp name="TestPlan.serialize_threadgroups">false</boolProp>
     </TestPlan>
     <hashTree>
       <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="run">
@@ -35,13 +37,13 @@
         </elementProp>
       </ThreadGroup>
       <hashTree>
-        <CookieManager guiclass="CookiePanel" testclass="CookieManager" testname="Cookies">
+        <CookieManager guiclass="CookiePanel" testclass="CookieManager" testname="Cookies" enabled="true">
           <collectionProp name="CookieManager.cookies"/>
           <boolProp name="CookieManager.clearEachIteration">false</boolProp>
           <boolProp name="CookieManager.controlledByThreadGroup">false</boolProp>
         </CookieManager>
         <hashTree/>
-        <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Headers">
+        <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Headers" enabled="true">
           <collectionProp name="HeaderManager.headers">
             <elementProp name="Content-Type" elementType="Header">
               <stringProp name="Header.name">Content-Type</stringProp>
@@ -73,7 +75,7 @@
           <stringProp name="SystemSampler.expectedReturnCode">0</stringProp>
         </SystemSampler>
         <hashTree/>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="01 вход">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="01 вход" enabled="true">
           <stringProp name="HTTPSampler.domain">localhost</stringProp>
           <stringProp name="HTTPSampler.port">5450</stringProp>
           <stringProp name="HTTPSampler.protocol">http</stringProp>
@@ -92,7 +94,7 @@
           </elementProp>
         </HTTPSamplerProxy>
         <hashTree>
-          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200">
+          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200" enabled="true">
             <collectionProp name="Asserion.test_strings">
               <stringProp name="49586">200</stringProp>
             </collectionProp>
@@ -103,7 +105,7 @@
           </ResponseAssertion>
           <hashTree/>
         </hashTree>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="02 новая книга">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="02 новая книга" enabled="true">
           <stringProp name="HTTPSampler.domain">localhost</stringProp>
           <stringProp name="HTTPSampler.port">5450</stringProp>
           <stringProp name="HTTPSampler.protocol">http</stringProp>
@@ -133,7 +135,7 @@
           </elementProp>
         </HTTPSamplerProxy>
         <hashTree>
-          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200">
+          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200" enabled="true">
             <collectionProp name="Asserion.test_strings">
               <stringProp name="49586">200</stringProp>
             </collectionProp>
@@ -144,13 +146,13 @@
           </ResponseAssertion>
           <hashTree/>
         </hashTree>
-        <TestAction guiclass="TestActionGui" testclass="TestAction" testname="ждём запись">
+        <TestAction guiclass="TestActionGui" testclass="TestAction" testname="ждём запись" enabled="true">
           <intProp name="ActionProcessor.action">1</intProp>
           <intProp name="ActionProcessor.target">0</intProp>
           <stringProp name="ActionProcessor.duration">1000</stringProp>
         </TestAction>
         <hashTree/>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="03 PENDING">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="03 PENDING" enabled="true">
           <stringProp name="HTTPSampler.domain">localhost</stringProp>
           <stringProp name="HTTPSampler.port">5450</stringProp>
           <stringProp name="HTTPSampler.protocol">http</stringProp>
@@ -169,7 +171,7 @@
           </elementProp>
         </HTTPSamplerProxy>
         <hashTree>
-          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200">
+          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200" enabled="true">
             <collectionProp name="Asserion.test_strings">
               <stringProp name="49586">200</stringProp>
             </collectionProp>
@@ -180,7 +182,7 @@
           </ResponseAssertion>
           <hashTree/>
         </hashTree>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="04 IN_PROGRESS">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="04 IN_PROGRESS" enabled="true">
           <stringProp name="HTTPSampler.domain">localhost</stringProp>
           <stringProp name="HTTPSampler.port">5450</stringProp>
           <stringProp name="HTTPSampler.protocol">http</stringProp>
@@ -204,7 +206,7 @@
           </ResponseAssertion>
           <hashTree/>
         </hashTree>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="05 DONE">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="05 DONE" enabled="true">
           <stringProp name="HTTPSampler.domain">localhost</stringProp>
           <stringProp name="HTTPSampler.port">5450</stringProp>
           <stringProp name="HTTPSampler.protocol">http</stringProp>
@@ -227,7 +229,7 @@
           </ResponseAssertion>
           <hashTree/>
         </hashTree>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="06 удаление">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="06 удаление" enabled="true">
           <stringProp name="HTTPSampler.domain">localhost</stringProp>
           <stringProp name="HTTPSampler.port">5450</stringProp>
           <stringProp name="HTTPSampler.protocol">http</stringProp>
@@ -251,7 +253,7 @@
           </ResponseAssertion>
           <hashTree/>
         </hashTree>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="07 проверка записи">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="07 проверка записи" enabled="true">
           <stringProp name="HTTPSampler.domain">localhost</stringProp>
           <stringProp name="HTTPSampler.port">5450</stringProp>
           <stringProp name="HTTPSampler.protocol">http</stringProp>
@@ -264,7 +266,7 @@
           </elementProp>
         </HTTPSamplerProxy>
         <hashTree>
-          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200">
+          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200" enabled="true">
             <collectionProp name="Asserion.test_strings">
               <stringProp name="49586">200</stringProp>
             </collectionProp>
@@ -274,7 +276,7 @@
             <boolProp name="Assertion.assume_success">false</boolProp>
           </ResponseAssertion>
           <hashTree/>
-          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Events exist">
+          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Events exist" enabled="true">
             <collectionProp name="Asserion.test_strings">
               <stringProp name="-354752020">&quot;totalCount&quot;:1</stringProp>
             </collectionProp>
@@ -285,7 +287,7 @@
           </ResponseAssertion>
           <hashTree/>
         </hashTree>
-        <SystemSampler guiclass="SystemSamplerGui" testclass="SystemSampler" testname="08 немедленная очистка tombstones">
+        <SystemSampler guiclass="SystemSamplerGui" testclass="SystemSampler" testname="08 немедленная очистка tombstones" enabled="true">
           <stringProp name="SystemSampler.command">/bin/sh</stringProp>
           <elementProp name="SystemSampler.arguments" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments">
             <collectionProp name="Arguments.arguments">
@@ -308,7 +310,7 @@
           <stringProp name="SystemSampler.expectedReturnCode">0</stringProp>
         </SystemSampler>
         <hashTree/>
-        <SystemSampler guiclass="SystemSamplerGui" testclass="SystemSampler" testname="09 отключение hinted handoff">
+        <SystemSampler guiclass="SystemSamplerGui" testclass="SystemSampler" testname="09 отключение hinted handoff" enabled="true">
           <stringProp name="SystemSampler.command">/bin/sh</stringProp>
           <elementProp name="SystemSampler.arguments" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments">
             <collectionProp name="Arguments.arguments">
@@ -331,7 +333,7 @@
           <stringProp name="SystemSampler.expectedReturnCode">0</stringProp>
         </SystemSampler>
         <hashTree/>
-        <SystemSampler guiclass="SystemSamplerGui" testclass="SystemSampler" testname="10 дроп scylla3">
+        <SystemSampler guiclass="SystemSamplerGui" testclass="SystemSampler" testname="10 дроп scylla3" enabled="true">
           <stringProp name="SystemSampler.command">/bin/sh</stringProp>
           <elementProp name="SystemSampler.arguments" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments">
             <collectionProp name="Arguments.arguments">
@@ -354,7 +356,7 @@
           <stringProp name="SystemSampler.expectedReturnCode">0</stringProp>
         </SystemSampler>
         <hashTree/>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="11 чтение с кворумом">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="11 чтение с кворумом" enabled="true">
           <stringProp name="HTTPSampler.domain">localhost</stringProp>
           <stringProp name="HTTPSampler.port">5450</stringProp>
           <stringProp name="HTTPSampler.protocol">http</stringProp>
@@ -367,7 +369,7 @@
           </elementProp>
         </HTTPSamplerProxy>
         <hashTree>
-          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200">
+          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200" enabled="true">
             <collectionProp name="Asserion.test_strings">
               <stringProp name="49586">200</stringProp>
             </collectionProp>
@@ -377,7 +379,7 @@
             <boolProp name="Assertion.assume_success">false</boolProp>
           </ResponseAssertion>
           <hashTree/>
-          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Events remain available">
+          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Events remain available" enabled="true">
             <collectionProp name="Asserion.test_strings">
               <stringProp name="-354752020">&quot;totalCount&quot;:1</stringProp>
             </collectionProp>
@@ -388,7 +390,7 @@
           </ResponseAssertion>
           <hashTree/>
         </hashTree>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="12 удаляем события">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="12 удаляем события" enabled="true">
           <stringProp name="HTTPSampler.domain">localhost</stringProp>
           <stringProp name="HTTPSampler.port">5450</stringProp>
           <stringProp name="HTTPSampler.protocol">http</stringProp>
@@ -401,7 +403,7 @@
           </elementProp>
         </HTTPSamplerProxy>
         <hashTree>
-          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 204">
+          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 204" enabled="true">
             <collectionProp name="Asserion.test_strings">
               <stringProp name="49590">204</stringProp>
             </collectionProp>
@@ -412,7 +414,7 @@
           </ResponseAssertion>
           <hashTree/>
         </hashTree>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="13 PENDING = 0 до запуска scylla3 ">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="13 PENDING = 0 до запуска scylla3 " enabled="true">
           <stringProp name="HTTPSampler.domain">localhost</stringProp>
           <stringProp name="HTTPSampler.port">5450</stringProp>
           <stringProp name="HTTPSampler.protocol">http</stringProp>
@@ -425,7 +427,7 @@
           </elementProp>
         </HTTPSamplerProxy>
         <hashTree>
-          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200">
+          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200" enabled="true">
             <collectionProp name="Asserion.test_strings">
               <stringProp name="49586">200</stringProp>
             </collectionProp>
@@ -435,7 +437,7 @@
             <boolProp name="Assertion.assume_success">false</boolProp>
           </ResponseAssertion>
           <hashTree/>
-          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="PENDING count is zero">
+          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="PENDING count is zero" enabled="true">
             <collectionProp name="Asserion.test_strings">
               <stringProp name="-354752021">&quot;totalCount&quot;:0</stringProp>
             </collectionProp>
@@ -446,7 +448,7 @@
           </ResponseAssertion>
           <hashTree/>
         </hashTree>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="14 IN_PROGRESS = 0 до запуска scylla3 ">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="14 IN_PROGRESS = 0 до запуска scylla3 " enabled="true">
           <stringProp name="HTTPSampler.domain">localhost</stringProp>
           <stringProp name="HTTPSampler.port">5450</stringProp>
           <stringProp name="HTTPSampler.protocol">http</stringProp>
@@ -459,7 +461,7 @@
           </elementProp>
         </HTTPSamplerProxy>
         <hashTree>
-          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200">
+          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200" enabled="true">
             <collectionProp name="Asserion.test_strings">
               <stringProp name="49586">200</stringProp>
             </collectionProp>
@@ -469,7 +471,7 @@
             <boolProp name="Assertion.assume_success">false</boolProp>
           </ResponseAssertion>
           <hashTree/>
-          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="IN_PROGRESS count is zero">
+          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="IN_PROGRESS count is zero" enabled="true">
             <collectionProp name="Asserion.test_strings">
               <stringProp name="-354752021">&quot;totalCount&quot;:0</stringProp>
             </collectionProp>
@@ -480,7 +482,7 @@
           </ResponseAssertion>
           <hashTree/>
         </hashTree>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="15 DONE = 0 до запуска scylla3">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="15 DONE = 0 до запуска scylla3" enabled="true">
           <stringProp name="HTTPSampler.domain">localhost</stringProp>
           <stringProp name="HTTPSampler.port">5450</stringProp>
           <stringProp name="HTTPSampler.protocol">http</stringProp>
@@ -514,7 +516,7 @@
           </ResponseAssertion>
           <hashTree/>
         </hashTree>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="16  аналитика пуста до запуска scylla3:">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="16  аналитика пуста до запуска scylla3:" enabled="true">
           <stringProp name="HTTPSampler.domain">localhost</stringProp>
           <stringProp name="HTTPSampler.port">5450</stringProp>
           <stringProp name="HTTPSampler.protocol">http</stringProp>
@@ -548,7 +550,7 @@
           </ResponseAssertion>
           <hashTree/>
         </hashTree>
-        <SystemSampler guiclass="SystemSamplerGui" testclass="SystemSampler" testname="17 compaction на scylla1 и scylla2">
+        <SystemSampler guiclass="SystemSamplerGui" testclass="SystemSampler" testname="17 compaction на scylla1 и scylla2" enabled="true">
           <stringProp name="SystemSampler.command">/bin/sh</stringProp>
           <elementProp name="SystemSampler.arguments" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments">
             <collectionProp name="Arguments.arguments">
@@ -571,7 +573,7 @@
           <stringProp name="SystemSampler.expectedReturnCode">0</stringProp>
         </SystemSampler>
         <hashTree/>
-        <SystemSampler guiclass="SystemSamplerGui" testclass="SystemSampler" testname="18 пуск scylla3">
+        <SystemSampler guiclass="SystemSamplerGui" testclass="SystemSampler" testname="18 пуск scylla3" enabled="true">
           <stringProp name="SystemSampler.command">/bin/sh</stringProp>
           <elementProp name="SystemSampler.arguments" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments">
             <collectionProp name="Arguments.arguments">
@@ -594,7 +596,7 @@
           <stringProp name="SystemSampler.expectedReturnCode">0</stringProp>
         </SystemSampler>
         <hashTree/>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="19 чтение до repair">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="19 чтение до repair" enabled="true">
           <stringProp name="HTTPSampler.domain">localhost</stringProp>
           <stringProp name="HTTPSampler.port">5450</stringProp>
           <stringProp name="HTTPSampler.protocol">http</stringProp>
@@ -618,7 +620,7 @@
           </ResponseAssertion>
           <hashTree/>
         </hashTree>
-        <SystemSampler guiclass="SystemSamplerGui" testclass="SystemSampler" testname="20 repair">
+        <SystemSampler guiclass="SystemSamplerGui" testclass="SystemSampler" testname="20 repair" enabled="true">
           <stringProp name="SystemSampler.command">/bin/sh</stringProp>
           <elementProp name="SystemSampler.arguments" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments">
             <collectionProp name="Arguments.arguments">
@@ -641,7 +643,7 @@
           <stringProp name="SystemSampler.expectedReturnCode">0</stringProp>
         </SystemSampler>
         <hashTree/>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="21 PENDING !=0 ">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="21 PENDING !=0 " enabled="true">
           <stringProp name="HTTPSampler.domain">localhost</stringProp>
           <stringProp name="HTTPSampler.port">5450</stringProp>
           <stringProp name="HTTPSampler.protocol">http</stringProp>
@@ -654,7 +656,7 @@
           </elementProp>
         </HTTPSamplerProxy>
         <hashTree>
-          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200">
+          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200" enabled="true">
             <collectionProp name="Asserion.test_strings">
               <stringProp name="49586">200</stringProp>
             </collectionProp>
@@ -664,7 +666,7 @@
             <boolProp name="Assertion.assume_success">false</boolProp>
           </ResponseAssertion>
           <hashTree/>
-          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Test book PENDING event exists">
+          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Test book PENDING event exists" enabled="true">
             <collectionProp name="Asserion.test_strings">
               <stringProp name="-1789926507">&quot;bookId&quot;:12345</stringProp>
             </collectionProp>
@@ -675,7 +677,7 @@
           </ResponseAssertion>
           <hashTree/>
         </hashTree>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="22 Аналитика непуста">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="22 Аналитика непуста" enabled="true">
           <stringProp name="HTTPSampler.domain">localhost</stringProp>
           <stringProp name="HTTPSampler.port">5450</stringProp>
           <stringProp name="HTTPSampler.protocol">http</stringProp>
@@ -688,7 +690,7 @@
           </elementProp>
         </HTTPSamplerProxy>
         <hashTree>
-          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200">
+          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200" enabled="true">
             <collectionProp name="Asserion.test_strings">
               <stringProp name="49586">200</stringProp>
             </collectionProp>
@@ -698,7 +700,7 @@
             <boolProp name="Assertion.assume_success">false</boolProp>
           </ResponseAssertion>
           <hashTree/>
-          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Test book analytics exists">
+          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Test book analytics exists" enabled="true">
             <collectionProp name="Asserion.test_strings">
               <stringProp name="-1789926507">&quot;bookId&quot;:12345</stringProp>
             </collectionProp>
@@ -709,7 +711,7 @@
           </ResponseAssertion>
           <hashTree/>
         </hashTree>
-        <SystemSampler guiclass="SystemSamplerGui" testclass="SystemSampler" testname="23 rec tombstone GC">
+        <SystemSampler guiclass="SystemSamplerGui" testclass="SystemSampler" testname="23 rec tombstone GC" enabled="true">
           <stringProp name="SystemSampler.command">/bin/sh</stringProp>
           <elementProp name="SystemSampler.arguments" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments">
             <collectionProp name="Arguments.arguments">
@@ -732,7 +734,7 @@
           <stringProp name="SystemSampler.expectedReturnCode">0</stringProp>
         </SystemSampler>
         <hashTree/>
-        <SystemSampler guiclass="SystemSamplerGui" testclass="SystemSampler" testname="24 rec hinted handoff">
+        <SystemSampler guiclass="SystemSamplerGui" testclass="SystemSampler" testname="24 rec hinted handoff" enabled="true">
           <stringProp name="SystemSampler.command">/bin/sh</stringProp>
           <elementProp name="SystemSampler.arguments" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments">
             <collectionProp name="Arguments.arguments">
