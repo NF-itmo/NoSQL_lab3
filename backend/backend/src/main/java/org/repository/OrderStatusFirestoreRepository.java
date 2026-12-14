@@ -1,36 +1,56 @@
 package org.repository;
 
-import com.google.cloud.firestore.Firestore;
-import com.google.cloud.firestore.Pipeline;
-import com.google.cloud.firestore.PipelineResult;
+import com.datastax.oss.driver.api.core.CqlSession;
+import com.datastax.oss.driver.api.core.DefaultConsistencyLevel;
+import com.datastax.oss.driver.api.core.cql.PreparedStatement;
+import com.datastax.oss.driver.api.core.cql.Row;
 import com.google.cloud.firestore.DocumentReference;
 import com.google.cloud.firestore.Transaction;
-import com.google.cloud.firestore.pipeline.stages.Aggregate;
-import lombok.extern.slf4j.Slf4j;
 import org.models.OrderState;
 import org.repository.DTO.BookStatusAnalytics;
 import org.repository.DTO.OrderStatusAnalytics;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.Objects;
-import java.util.concurrent.ExecutionException;
-
-import static com.google.cloud.firestore.pipeline.expressions.Expression.field;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.*;
 
 @Repository
-@Slf4j
 public class OrderStatusFirestoreRepository {
-    private static final String STATUS_LOG_COLLECTION = "OrderStatusLog";
+    private static final ZoneOffset BUCKET_TIME_ZONE = ZoneOffset.UTC;
+    private static final int FETCH_LIMIT = 100;
 
-    private final Firestore firestore;
+    private final CqlSession scyllaSession;
+    private final DefaultConsistencyLevel writeConsistency;
+    private final DefaultConsistencyLevel readConsistency;
+    private final PreparedStatement createLog;
+    private final PreparedStatement getLogs;
+    private final PreparedStatement deleteLog;
 
-    public OrderStatusFirestoreRepository(Firestore firestore) {
-        this.firestore = firestore;
+    public OrderStatusFirestoreRepository(
+            CqlSession scyllaSession,
+            @Value("${scylla.write_consistency}") String writeConsistency,
+            @Value("${scylla.read_consistency}") String readConsistency
+    ) {
+        this.scyllaSession = scyllaSession;
+        this.writeConsistency = writeConsistency.isBlank() ? null : DefaultConsistencyLevel.valueOf(writeConsistency);
+        this.readConsistency = readConsistency.isBlank() ? null : DefaultConsistencyLevel.valueOf(readConsistency);
+        this.createLog = scyllaSession.prepare("""
+                INSERT INTO order_status_log (bucket, status, book_id, book_title, timestamp, id)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """);
+        this.getLogs = scyllaSession.prepare("""
+                SELECT book_id, status, MAX(book_title) AS book_title, COUNT(*) AS changes_count
+                FROM order_status_log
+                WHERE bucket = ?
+                GROUP BY book_id, status;
+                """);
+        this.deleteLog = scyllaSession.prepare("""
+                DELETE FROM order_status_log
+                WHERE bucket = ?
+                """);
     }
 
     public void createLog(
@@ -41,15 +61,20 @@ public class OrderStatusFirestoreRepository {
             OrderState status,
             Instant timestamp
     ) {
-        transaction.create(
-                orderDocument.collection(STATUS_LOG_COLLECTION).document(UUID.randomUUID().toString()),
-                Map.of(
-                        "bookId", bookId,
-                        "bookTitle", bookTitle,
-                        "status", status.name(),
-                        "timestamp", Date.from(timestamp)
-                )
-        );
+        scyllaSession.execute(createLog.bind(
+                timestamp.atZone(BUCKET_TIME_ZONE).toLocalDate(),
+                status.name(),
+                bookId,
+                bookTitle,
+                timestamp,
+                UUID.randomUUID().toString()
+        ).setConsistencyLevel(writeConsistency));
+    }
+
+    public void deleteByPeriod(LocalDate from, LocalDate to) {
+        for (LocalDate bucket = from; !bucket.isAfter(to); bucket = bucket.plusDays(1)) {
+            scyllaSession.execute(deleteLog.bind(bucket).setConsistencyLevel(writeConsistency));
+        }
     }
 
     public OrderStatusAnalytics getAnalytics(
@@ -59,56 +84,47 @@ public class OrderStatusFirestoreRepository {
             int start,
             int limit
     ) {
-        try {
-            final Pipeline pipeline = firestore.pipeline()
-                    .collectionGroup(STATUS_LOG_COLLECTION)
-                    .where(field("timestamp").greaterThanOrEqual(Date.from(from)))
-                    .where(field("timestamp").lessThanOrEqual(Date.from(to)))
-                    .aggregate(Aggregate.withAccumulators(
-                            field("status").equal(OrderState.PENDING.name()).countIf().as("pendingCount"),
-                            field("status").equal(OrderState.IN_PROGRESS.name()).countIf().as("inProgressCount"),
-                            field("status").equal(OrderState.DONE.name()).countIf().as("doneCount"),
-                            field("status").equal(OrderState.ABORTED.name()).countIf().as("abortedCount")
-                    ).withGroups(field("bookId"), field("bookTitle")))
-                    .sort(field(countField(orderBy)).descending(), field("bookId").ascending())
-                    .offset(start)
-                    .limit(limit);
-
-            final List<BookStatusAnalytics> books = pipeline.execute().get().getResults().stream()
-                    .map(this::mapBookAnalytics)
-                    .toList();
-
-            return OrderStatusAnalytics.builder()
-                    .books(books)
-                    .build();
-        } catch (InterruptedException | ExecutionException exception) {
-            log.error("Error while receiving order status analytics", exception);
-            throw new RuntimeException(exception);
+        if (from.isAfter(to)) {
+            return OrderStatusAnalytics.builder().books(List.of()).build();
         }
-    }
 
-    private BookStatusAnalytics mapBookAnalytics(PipelineResult result) {
-        return BookStatusAnalytics.builder()
-                .bookId(Objects.requireNonNull(result.getLong("bookId")).intValue())
-                .bookTitle(result.getString("bookTitle"))
-                .pendingCount(count(result, "pendingCount"))
-                .inProgressCount(count(result, "inProgressCount"))
-                .doneCount(count(result, "doneCount"))
-                .abortedCount(count(result, "abortedCount"))
+        final Map<Integer, BookStatusAnalytics> analytics = new HashMap<>();
+        final LocalDate fromBucket = from.atZone(BUCKET_TIME_ZONE).toLocalDate();
+        final LocalDate toBucket = to.atZone(BUCKET_TIME_ZONE).toLocalDate();
+
+        for (LocalDate bucket = fromBucket; !bucket.isAfter(toBucket); bucket = bucket.plusDays(1)) {
+            for (Row row : scyllaSession.execute(
+                    getLogs.bind(bucket)
+                            .setConsistencyLevel(readConsistency)
+                            .setPageSize(FETCH_LIMIT)
+            )) {
+                final BookStatusAnalytics book = analytics.computeIfAbsent(
+                        row.getInt("book_id"),
+                        result -> BookStatusAnalytics.builder()
+                                .bookId(row.getInt("book_id"))
+                                .bookTitle(row.getString("book_title"))
+                                .build()
+                );
+                final long changesCount = row.getLong("changes_count");
+                switch (OrderState.valueOf(row.getString("status"))) {
+                    case PENDING -> book.setPendingCount(book.getPendingCount() + changesCount);
+                    case IN_PROGRESS -> book.setInProgressCount(book.getInProgressCount() + changesCount);
+                    case DONE -> book.setDoneCount(book.getDoneCount() + changesCount);
+                    case ABORTED -> book.setAbortedCount(book.getAbortedCount() + changesCount);
+                }
+            }
+        }
+
+        final List<BookStatusAnalytics> books = new ArrayList<>(analytics.values());
+        books.sort(Comparator
+                .comparingLong((BookStatusAnalytics book) -> book.getCount(orderBy))
+                .reversed()
+                .thenComparing(BookStatusAnalytics::getBookId));
+
+        final int fromIndex = Math.min(start, books.size());
+        final int toIndex = Math.min(fromIndex + limit, books.size());
+        return OrderStatusAnalytics.builder()
+                .books(books.subList(fromIndex, toIndex))
                 .build();
-    }
-
-    private long count(PipelineResult result, String field) {
-        final Long count = result.getLong(field);
-        return count == null ? 0 : count;
-    }
-
-    private String countField(OrderState state) {
-        return switch (state) {
-            case PENDING -> "pendingCount";
-            case IN_PROGRESS -> "inProgressCount";
-            case DONE -> "doneCount";
-            case ABORTED -> "abortedCount";
-        };
     }
 }

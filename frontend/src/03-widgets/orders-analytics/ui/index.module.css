@@ -6,6 +6,17 @@
 }
 
 .analytics h2 { font-size: 1rem; font-weight: 400; }
+.tabs { display: flex; gap: 16px; border-bottom: 1px solid hsl(0, 0%, 20%); }
+.tabs button {
+  padding: 8px 0;
+  color: var(--text-secondary);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  cursor: pointer;
+}
+.tabs .activeTab { color: var(--text-primary); border-bottom-color: var(--text-primary); }
+.tabs button:disabled { cursor: default; }
 .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin: 10px 0; }
 .filters label { display: flex; flex-direction: column; gap: 4px; color: var(--text-secondary); font-size: .75rem; }
 .filters input, .filters select, .filters button {
@@ -18,14 +29,16 @@
 }
 .filters button { cursor: pointer; }
 .filters button:disabled { cursor: default; color: var(--text-secondary); }
-.row {
+.row, .changeRow {
   display: grid;
-  grid-template-columns: minmax(170px, 1fr) repeat(4, minmax(58px, auto));
   gap: 10px;
   padding: 7px 0;
   color: var(--text-secondary);
   font-size: .8rem;
   border-top: 1px solid hsl(0, 0%, 14%);
 }
+.row { grid-template-columns: minmax(170px, 1fr) repeat(4, minmax(58px, auto)); }
+.changeRow { grid-template-columns: minmax(170px, 1fr) 120px 160px; }
 .head { color: var(--text-primary); }
+.count { color: var(--text-secondary); font-size: .8rem; }
 .message { padding: 12px 0; color: var(--text-secondary); text-align: center; }

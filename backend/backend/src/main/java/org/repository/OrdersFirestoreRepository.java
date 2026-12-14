@@ -34,16 +34,19 @@ public class OrdersFirestoreRepository {
     private final String booksCollectionName;
     private final long orderTtlSeconds;
     private final OrderStatusFirestoreRepository orderStatusRepository;
+    private final OrderStatusChangesCountRepository orderStatusChangesCountRepository;
 
     public OrdersFirestoreRepository(
             Firestore firestore,
             OrderStatusFirestoreRepository orderStatusRepository,
+            OrderStatusChangesCountRepository orderStatusChangesCountRepository,
             @Value("orders") String ordersCollectionName,
             @Value("books") String booksCollectionName,
             @Value("${orders-service.order-ttl-seconds}") long orderTtlSeconds
     ) {
         this.firestore = firestore;
         this.orderStatusRepository = orderStatusRepository;
+        this.orderStatusChangesCountRepository = orderStatusChangesCountRepository;
         this.ordersCollectionName = ordersCollectionName;
         this.booksCollectionName = booksCollectionName;
         this.orderTtlSeconds = orderTtlSeconds;
@@ -172,7 +175,7 @@ public class OrdersFirestoreRepository {
                         "expiresAt", Date.from(order.getExpiresAt()),
                         "status", order.getStatus().getValue().name()
                 ));
-                orderStatusRepository.createLog(
+                createStatusLog(
                         transaction,
                         orderDocument(order.getId()),
                         order.getBookId(),
@@ -235,7 +238,7 @@ public class OrdersFirestoreRepository {
 
                 transaction.update(bookDocument, "available", false);
                 final Instant now = Instant.now();
-                orderStatusRepository.createLog(
+                createStatusLog(
                         transaction,
                         orderDocument,
                         bookId,
@@ -262,7 +265,7 @@ public class OrdersFirestoreRepository {
                     return false;
                 }
 
-                orderStatusRepository.createLog(
+                createStatusLog(
                         transaction,
                         orderDocument,
                         getBookId(orderSnapshot),
@@ -356,7 +359,7 @@ public class OrdersFirestoreRepository {
         } else {
             transaction.update(orderDocument, "status", status.name());
         }
-        orderStatusRepository.createLog(
+        createStatusLog(
                 transaction,
                 orderDocument,
                 bookId,
@@ -364,6 +367,25 @@ public class OrdersFirestoreRepository {
                 status,
                 now
         );
+    }
+
+    private void createStatusLog(
+            Transaction transaction,
+            DocumentReference orderDocument,
+            Integer bookId,
+            String bookTitle,
+            OrderState status,
+            Instant timestamp
+    ) {
+        orderStatusRepository.createLog(
+                transaction,
+                orderDocument,
+                bookId,
+                bookTitle,
+                status,
+                timestamp
+        );
+        orderStatusChangesCountRepository.create(bookId, bookTitle, status, timestamp);
     }
 
     private Integer getBookId(DocumentSnapshot orderSnapshot) {

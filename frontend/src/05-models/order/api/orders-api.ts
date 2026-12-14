@@ -1,6 +1,6 @@
 import { API_V1_PATH } from "@/06-shared/api/request/config";
 import { request } from "@/06-shared/api/request";
-import type { Order, OrderState, OrderStatusAnalytics } from "../model/types";
+import type { Order, OrderState, OrderStatusAnalytics, OrderStatusChanges } from "../model/types";
 
 const ORDERS_API_PATH = `${API_V1_PATH}/orders`;
 
@@ -50,4 +50,15 @@ export const getOrderStatusAnalytics = (
 ): Promise<OrderStatusAnalytics> => {
   const searchParams = new URLSearchParams({ from, to, orderBy, start: String(start), limit: String(limit) });
   return request<OrderStatusAnalytics>(`${ORDERS_API_PATH}/analytics?${searchParams.toString()}`);
+};
+
+export const getOrderStatusChanges = (
+  status: OrderState,
+  from: string,
+  to: string,
+  start: number,
+  limit: number,
+): Promise<OrderStatusChanges> => {
+  const searchParams = new URLSearchParams({ status, from, to, start: String(start), limit: String(limit) });
+  return request<OrderStatusChanges>(`${ORDERS_API_PATH}/status-changes?${searchParams.toString()}`);
 };

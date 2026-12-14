@@ -109,9 +109,15 @@ public class BooksFirestoreRepository {
     }
 
     public void create(Book book) {
-        firestore.collection(collectionName)
-                .document(String.valueOf(book.getId()))
-                .set(book);
+        try {
+            firestore.collection(collectionName)
+                    .document(String.valueOf(book.getId()))
+                    .set(book)
+                    .get();
+        } catch (InterruptedException | ExecutionException e) {
+            log.error("Error while creating book {}", book.getId(), e);
+            throw new RuntimeException(e);
+        }
     }
 
     public long incrementViews(Integer id) {
@@ -126,9 +132,15 @@ public class BooksFirestoreRepository {
     }
 
     public void delete(Integer id) {
-        firestore.collection(collectionName)
-                .document(String.valueOf(id))
-                .delete();
+        try {
+            firestore.collection(collectionName)
+                    .document(String.valueOf(id))
+                    .delete()
+                    .get();
+        } catch (InterruptedException | ExecutionException e) {
+            log.error("Error while deleting book {}", id, e);
+            throw new RuntimeException(e);
+        }
     }
 
     public void reserve(Integer id) {
